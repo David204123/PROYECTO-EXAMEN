@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Facturación - Accesorios El PCEBRE</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            padding: 20px;
+        }
+        .factura-container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 1000px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        h2 {
+            text-align: center;
+            background-color: #f9d45c;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .flex-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 10px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 5px;
+            margin-top: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        .resumen {
+            margin-top: 20px;
+            text-align: right;
+        }
+        .resumen p {
+            margin: 5px 0;
+        }
+        .botones {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .botones button {
+            margin: 5px;
+            padding: 10px 20px;
+        }
+        .factura-generada {
+            display: none;
+            background: #fff;
+            border: 2px solid #000;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .ocultar {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="factura-container">
+    <h2>Sistema de Facturas</h2>
+    <div class="flex-row">
+        <div class="form-group"><label>Nombre del Cliente</label><input id="nombreCliente"></div>
+        <div class="form-group"><label>Teléfono</label><input id="telefono"></div>
+        <div class="form-group"><label>Correo</label><input id="correo"></div>
+        <div class="form-group"><label>RFC</label><input id="rfc"></div>
+        <div class="form-group"><label>Dirección</label><textarea id="direccion"></textarea></div>
+        <div class="form-group"><label>Razón Social</label><textarea id="razonSocial"></textarea></div>
+        <div class="form-group"><label>CFDI</label><input id="cfdi"></div>
+    </div>
+    <div class="flex-row">
+        <div class="form-group"><label>Número de Factura</label><input id="numFactura"></div>
+        <div class="form-group"><label>Fecha Emisión</label><input type="date" id="fecha"></div>
+    </div>
+    <h3>Agregar Productos</h3>
+    <div class="flex-row">
+        <div class="form-group"><label>Producto</label><input id="producto"></div>
+        <div class="form-group"><label>Precio Unitario</label><input id="precio" type="number"></div>
+        <div class="form-group"><label>Cantidad</label><input id="cantidad" type="number" value="1" min="1"></div>
+        <div class="form-group"><label>IVA</label><input id="iva" value="16%" readonly></div>
+    <div class="form-group" style="display:flex; align-items:end;"><button onclick="agregarProducto()">Añadir</button></div>
+    </div>
+    <table id="tablaProductos">
+        <thead>
+            <tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Total</th><th>Acción</th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <div class="resumen">
+        <p>Subtotal: $<span id="subtotal">0.00</span></p>
+        <p>IVA: 16%</p>
+        <p>Total: $<span id="total">0.00</span></p>
+    </div>
+    <div class="botones">
+        <button onclick="generarFactura()">Generar Factura</button>
+        <button onclick="limpiarTodo()">Limpiar Todo</button>
+    </div>
+    <div id="facturaGenerada" class="factura-generada">
+        <h3>FACTURA</h3>
+        <div id="datosFacturaGenerada"></div>
+        <button onclick="window.print()">🖨️ Imprimir</button><br>
+        <button onclick="cerrarFactura()">❌ Cerrar</button>
+    </div>
+</div>
+
+<script>
+    const tablaBody = document.querySelector("#tablaProductos tbody");
+    let productos = [];
+
+    function actualizarResumen() {
+        let subtotal = productos.reduce((acc, p) => acc + p.precio * p.cantidad, 0);
+        let iva = subtotal * 0.16;
+        let total = subtotal + iva;
+        document.getElementById("subtotal").textContent = subtotal.toFixed(2);
+        document.getElementById("total").textContent = total.toFixed(2);
+    }
+
+    function agregarProducto() {
+        let nombre = document.getElementById("producto").value;
+        let precio = parseFloat(document.getElementById("precio").value);
+        let cantidad = parseInt(document.getElementById("cantidad").value);
+        if (!nombre || isNaN(precio) || isNaN(cantidad)) return;
+
+        productos.push({ nombre, precio, cantidad });
+        renderTabla();
+    }
+
+    function eliminarProducto(index) {
+        productos.splice(index, 1);
+        renderTabla();
+    }
+
+    function renderTabla() {
+        tablaBody.innerHTML = "";
+        productos.forEach((p, i) => {
+            let fila = `<tr>
+                <td>${p.nombre}</td>
+                <td>${p.cantidad}</td>
+                <td>$${p.precio.toFixed(2)}</td>
+                <td>$${(p.precio * p.cantidad).toFixed(2)}</td>
+                <td><button onclick="eliminarProducto(${i})">🗑️</button></td>
+            </tr>`;
+            tablaBody.innerHTML += fila;
+        });
+        actualizarResumen();
+    }
+
+    document.getElementById("precio").addEventListener("keydown", e => {
+        if (e.key === "Enter") agregarProducto();
+    });
+
+    function generarFactura() {
+        if (productos.length === 0) return alert("Agrega al menos un producto.");
+        let factura = document.getElementById("facturaGenerada");
+        let datos = `
+            <p><strong>Cliente:</strong> ${document.getElementById("nombreCliente").value}</p>
+            <p><strong>Teléfono:</strong> ${document.getElementById("telefono").value}</p>
+            <p><strong>Correo:</strong> ${document.getElementById("correo").value}</p>
+            <p><strong>RFC:</strong> ${document.getElementById("rfc").value}</p>
+            <p><strong>Dirección:</strong> ${document.getElementById("direccion").value}</p>
+            <p><strong>Fecha:</strong> ${document.getElementById("fecha").value}</p>
+            <table style='width:100%; border:1px solid #000; margin-top:10px;'>
+                <tr><th>Descripción</th><th>Cantidad</th><th>Precio</th><th>Total</th></tr>
+                ${productos.map(p => `
+                    <tr>
+                        <td>${p.nombre}</td>
+                        <td>${p.cantidad}</td>
+                        <td>$${p.precio.toFixed(2)}</td>
+                        <td>$${(p.precio * p.cantidad).toFixed(2)}</td>
+                    </tr>`).join("")}
+            </table>
+            <p style='text-align:right;'><strong>Total:</strong> $${(productos.reduce((acc, p) => acc + p.precio * p.cantidad, 0) * 1.16).toFixed(2)}</p>
+        `;
+        document.getElementById("datosFacturaGenerada").innerHTML = datos;
+        factura.style.display = "block";
+    }
+
+    function cerrarFactura() {
+        document.getElementById("facturaGenerada").style.display = "none";
+    }
+
+    function limpiarTodo() {
+        document.querySelectorAll("input, textarea").forEach(el => el.value = "");
+        productos = [];
+        renderTabla();
+        cerrarFactura();
+    }
+</script>
+</body>
+</html>

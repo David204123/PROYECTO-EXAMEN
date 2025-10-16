@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Accesorios El PCEBRE</title>
+  <link rel="stylesheet" href="styleprincipal.css">
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo-header">
+      <img src="img/logo.png" alt="Logo El PCEBRE">
+      <h1>Accesorios El PCEBRE</h1>
+    </div>
+    <div class="header-buttons">
+      <img src="img/cart.png" alt="Ver carrito" class="icon-cart" onclick="toggleCarrito()">
+      <a href="factura_tienda_pc.html">
+        <button class="btn">Generar Factura</button>
+      </a>
+    </div>
+  </header>
+
+  <main class="catalogo">
+    
+    <div class="producto">
+      <img src="img/mouse.png" alt="Mouse inalámbrico">
+      <p>mouse inalámbrico <strong>$139.00</strong></p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+
+    <div class="producto">
+      <img src="img/teclado.png" alt="Teclado USB">
+      <p>Teclado USB $169.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+    <div class="producto">
+      <img src="img/pad.png" alt="Mouse Pad">
+      <p>Mouse Pad $149.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+    <div class="producto">
+      <img src="img/webcam.png" alt="Webcam USB Full HD">
+      <p>Webcam USB Full HD $699.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+    <div class="producto">
+      <img src="img/mic.png" alt="Micrófono para PC">
+      <p>Micrófono para PC $79.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+    <div class="producto">
+      <img src="img/diadema.png" alt="Audífonos multimedia USB">
+      <p>Audífonos multimedia USB $249.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+    <div class="producto">
+      <img src="img/bocinas.png" alt="Bocinas multimedia">
+      <p>Bocinas multimedia $249.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+    <div class="producto">
+      <img src="img/disco.png" alt="Disco Duro Externo 2TB">
+      <p>Disco Duro Externo 2TB $1,990.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+    <div class="producto">
+      <img src="img/ventilador.png" alt="Ventilador de 4"">
+      <p>Ventilador de 4" $119.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+    <div class="producto">
+      <img src="img/usbwifi.png" alt="USB 3.0 Wi-Fi">
+      <p>USB 3.0 Wi-Fi $549.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+    <div class="producto">
+      <img src="img/hdmi.png" alt="Cable HDMI 2.1">
+      <p>Cable HDMI 2.1 $249.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+    <div class="producto">
+      <img src="img/lan.png" alt="Cable Ethernet UTP">
+      <p>Cable Ethernet UTP $399.00</p>
+      <button class="btn-agregar">Agregar al Carrito</button>
+    </div>
+    
+  </main>
+
+  <div id="carrito" class="ocultar">
+    <h2>Carrito</h2>
+    <div id="items-carrito"></div>
+    <div class="resumen">
+      <p>Subtotal: $<span id="subtotal">0.00</span></p>
+      <p>IVA (16%): $<span id="iva">0.00</span></p>
+      <p><strong>Total:</strong> $<span id="total">0.00</span></p>
+    </div>
+    <button id="finalizar" class="btn" onclick="finalizarCompra()">Finalizar Compra</button>
+  </div>
+
+  <script src="carrito.js"></script>
+  <script src="compras.js"></script>
+  <script>
+    function toggleCarrito() {
+      document.getElementById('carrito').classList.toggle('ocultar');
+    }
+  </script>
+</body>
+</html>
